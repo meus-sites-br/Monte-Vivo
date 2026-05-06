@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Monte Vivo | Jaboatão dos Guararapes</title>
+    
+    <!-- Tipografia Pop-Art Chunky & Corpo Editorial -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Rubik+Mono+One&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Biblioteca Real de Leitura de QR Code -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+    <style>
+        /* ==========================================================================
+           1. VARIÁVEIS POP-ART & CORES SÓLIDAS
+           ========================================================================== */
+        :root {
+            --c-cyan: #00E5FF;
+            --c-magenta: #F50057;
+            --c-yellow: #FFEA00;
+            --c-blue: #2962FF;
+            --c-purple: #4A148C;
+            --c-dark: #0A051E; /* Tom abissal para maior contraste */
+            --c-white: #FFFFFF;
+            
+            --font-display: 'Rubik Mono One', sans-serif;
+            --font-body: 'Montserrat', sans-serif;
+
+            --shadow-solid: 6px 6px 0px rgba(10, 5, 30, 1);
+            --shadow-solid-white: 6px 6px 0px rgba(255, 255, 255, 1);
+            --shadow-text-cyan: 2px 2px 0px #008B8B, 4px 4px 0px #008B8B, 6px 6px 0px #008B8B;
+            --shadow-text-dark: 2px 2px 0px #0A051E, 4px 4px 0px #0A051E, 6px 6px 0px #0A051E;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-body);
+            color: var(--c-white);
+            background-color: var(--c-dark);
+            /* Padrão de Pontos (Halftone) estilo Pop-Art */
+            background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1.5px, transparent 1.5px);
+            background-size: 25px 25px;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::-webkit-scrollbar { width: 12px; }
+        ::-webkit-scrollbar-track { background: var(--c-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--c-yellow); border: 3px solid var(--c-dark); border-radius: 10px; }
+
+        /* ==========================================================================
+           2. NAVEGAÇÃO PREMIUM & RESPONSIVA
+           ========================================================================== */
+        nav {
+            position: fixed; top: 0; left: 0; width: 100%;
+            padding: 1.5rem 5%; display: flex; justify-content: space-between; align-items: center;
+            z-index: 9999; transition: all 0.4s ease;
+        }
+        nav.scrolled { 
+            background: rgba(10, 5, 30, 0.95); 
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+            padding: 1rem 5%; border-bottom: 3px solid var(--c-magenta);
+        }
+
+        .logo { font-family: var(--font-display); font-size: clamp(1.2rem, 3vw, 1.8rem); letter-spacing: -1px; text-shadow: 3px 3px 0px var(--c-purple); z-index: 10000; position: relative; text-decoration: none; color: var(--c-white);}
+        .logo span { color: var(--c-yellow); }
+        
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-links a { font-weight: 900; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; color: var(--c-white); text-decoration: none; position: relative; font-size: 0.9rem;}
+        .nav-links a.nav-link-hover::after { content: ''; position: absolute; width: 0%; height: 3px; bottom: -5px; left: 0; background-color: var(--c-cyan); transition: width 0.3s ease; }
+        .nav-links a.nav-link-hover:hover { color: var(--c-cyan); }
+        .nav-links a.nav-link-hover:hover::after { width: 100%; }
+
+        .menu-toggle { display: none; flex-direction: column; gap: 6px; cursor: pointer; z-index: 10000; }
+        .menu-toggle span { width: 35px; height: 4px; background: var(--c-yellow); border-radius: 2px; transition: 0.4s; }
+        .menu-toggle.active span:nth-child(1) { transform: rotate(45deg) translate(7px, 7px); }
+        .menu-toggle.active span:nth-child(2) { opacity: 0; }
+        .menu-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+
+        @media (max-width: 992px) {
+            .menu-toggle { display: flex; }
+            .nav-links {
+                position: fixed; top: 0; right: -100%; width: 100vw; height: 100vh;
+                background: var(--c-dark); flex-direction: column; justify-content: center;
+                align-items: center; gap: 2rem; transition: right 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+            }
+            .nav-links.active { right: 0; }
+            .nav-links a.nav-link-hover { font-size: 1.5rem; font-family: var(--font-display); }
+        }
+
+        /* ==========================================================================
+           3. SISTEMA DE LAYOUT & COMPONENTES BRUTALISTAS
+           ========================================================================== */
+        /* Backgrounds Diagonais */
+        .split-cyan-magenta { background: linear-gradient(165deg, var(--c-cyan) 60%, var(--c-magenta) 60%); }
+        .split-blue-purple { background: linear-gradient(165deg, var(--c-blue) 45%, var(--c-purple) 45%); }
+        .split-dark-yellow { background: linear-gradient(165deg, var(--c-dark) 75%, var(--c-yellow) 75%); }
+        
+        @media (max-width: 768px) {
+            .split-cyan-magenta { background: linear-gradient(175deg, var(--c-cyan) 70%, var(--c-magenta) 70%); }
+            .split-blue-purple { background: linear-gradient(175deg, var(--c-blue) 75%, var(--c-purple) 75%); }
+            .split-dark-yellow { background: linear-gradient(175deg, var(--c-dark) 85%, var(--c-yellow) 85%); }
+        }
+
+        .solid-dark { background: var(--c-dark); }
+
+        section { min-height: 100vh; padding: 8rem 5% 4rem 5%; display: flex; align-items: center; position: relative; overflow: hidden; }
+
+        /* Tipografia de Alto Impacto (Sem Cortes) */
+        .title-3d {
+            font-family: var(--font-display); 
+            font-size: clamp(2rem, 6vw, 5rem);
+            color: var(--c-yellow); line-height: 1.2; text-transform: uppercase;
+            text-shadow: var(--shadow-text-cyan); margin-bottom: 2rem; z-index: 10; position: relative;
+            word-wrap: normal; word-break: normal; hyphens: none; /* Garante que não hifenize */
+        }
+        .title-3d.white { color: var(--c-white); text-shadow: var(--shadow-text-dark); }
+
+        .section-tag {
+            display: inline-block; background-color: var(--c-yellow); color: var(--c-dark);
+            font-family: var(--font-display); font-size: clamp(0.9rem, 2vw, 1.2rem); padding: 0.6rem 1.2rem;
+            margin-bottom: 1.5rem; border: 3px solid var(--c-dark); box-shadow: var(--shadow-solid); 
+            transform: rotate(-2deg); z-index: 10; position: relative;
+        }
+
+        /* CAIXAS DE TEXTO (A Solução para Contraste e Leitura Perfeita) */
+        .pop-card {
+            background: var(--c-white);
+            color: var(--c-dark);
+            padding: 1.5rem 2rem;
+            border-radius: 15px;
+            border: 4px solid var(--c-dark);
+            box-shadow: var(--shadow-solid);
+            max-width: 600px;
+            margin-bottom: 2rem;
+            z-index: 10;
+            position: relative;
+        }
+        .pop-card.dark { background: var(--c-dark); color: var(--c-white); border-color: var(--c-white); box-shadow: var(--shadow-solid-white); }
+        .pop-card p { font-weight: 700; font-size: clamp(1rem, 2vw, 1.1rem); line-height: 1.6; margin: 0;}
+
+        /* Botões Brutalistas com Física de Pressão Real */
+        .btn {
+            padding: 1.2rem 2.5rem; border-radius: 50px; font-weight: 900; font-family: var(--font-body);
+            text-transform: uppercase; letter-spacing: 1px; cursor: pointer; border: 3px solid var(--c-dark);
+            box-shadow: var(--shadow-solid); transition: transform 0.1s, box-shadow 0.1s;
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px; 
+            font-size: clamp(0.8rem, 2vw, 1rem); text-decoration: none;
+        }
+        .btn:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0px rgba(10,5,30,1); }
+        .btn:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0px rgba(10,5,30,1); }
+        
+        .btn-blue { background: var(--c-blue); color: var(--c-white); }
+        .btn-magenta { background: var(--c-magenta); color: var(--c-white); }
+        .btn-yellow { background: var(--c-yellow); color: var(--c-dark); }
+        .btn-cyan { background: var(--c-cyan); color: var(--c-dark); }
+
+        /* ==========================================================================
+           4. FORMAS GEOMÉTRICAS (PARALLAX)
+           ========================================================================== */
+        .shape { position: absolute; z-index: 1; pointer-events: none; }
+        .triangle-solid { width: 0; height: 0; border-left: 40px solid transparent; border-right: 40px solid transparent; border-bottom: 70px solid var(--c-yellow); }
+        .triangle-outline { width: 300px; height: 300px; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); background: var(--c-yellow); display: flex; justify-content: center; align-items: center; }
+        .triangle-outline::after { content: ''; width: 240px; height: 240px; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); background: var(--c-dark); }
+        .striped-circle { width: 400px; height: 400px; border-radius: 50%; background: repeating-linear-gradient(45deg, var(--c-yellow), var(--c-yellow) 20px, transparent 20px, transparent 40px); }
+
+        /* ==========================================================================
+           5. HERO & SEÇÕES (LANDING PAGE)
+           ========================================================================== */
+        .img-container { position: absolute; right: 5%; top: 20%; width: 45vw; max-width: 600px; height: 60vh; z-index: 2; }
+        .img-box { width: 100%; height: 100%; background-size: cover; background-position: center; border-radius: 30px; box-shadow: 15px 15px 0px var(--c-yellow); border: 5px solid var(--c-dark); }
+        
+        @media (max-width: 992px) {
+            .gsap-hero { width: 100% !important; text-align: center; display: flex; flex-direction: column; align-items: center; }
+            .img-container { position: relative; width: 90%; height: 35vh; right: 0; top: 0; margin-bottom: 2rem; align-self: center; }
+            .gsap-fade-left { width: 100% !important; text-align: center !important; display: flex; flex-direction: column; align-items: center;}
+            .pop-card { text-align: center; }
+        }
+
+        /* TIMELINE RESPONSIVA E LIMPA */
+        .timeline { display: flex; flex-direction: column; gap: 3rem; width: 100%; max-width: 1000px; margin: 0 auto; z-index: 10; position: relative; }
+        .timeline::before { content: ''; position: absolute; top: 0; left: 50%; width: 8px; height: 100%; background: var(--c-yellow); transform: translateX(-50%); border-radius: 10px; border: 2px solid var(--c-dark); }
+        .tl-item { display: flex; width: 100%; justify-content: flex-start; position: relative; align-items: center; }
+        .tl-item:nth-child(even) { justify-content: flex-end; }
+        
+        .tl-dot { width: 40px; height: 40px; background: var(--c-magenta); border: 4px solid var(--c-dark); border-radius: 50%; position: absolute; left: 50%; transform: translateX(-50%); z-index: 2; box-shadow: 0 0 0 4px var(--c-white); }
+        
+        .tl-content { width: 45%; background: var(--c-white); color: var(--c-dark); padding: 2rem; border-radius: 20px; box-shadow: var(--shadow-solid); border: 4px solid var(--c-dark); position: relative; }
+        .tl-content::before { content: ''; position: absolute; top: 20px; right: -16px; border-width: 15px 0 15px 15px; border-style: solid; border-color: transparent transparent transparent var(--c-dark); }
+        .tl-item:nth-child(even) .tl-content::before { left: -16px; right: auto; border-width: 15px 15px 15px 0; border-color: transparent var(--c-dark) transparent transparent; }
+        
+        .tl-time { font-family: var(--font-display); color: var(--c-blue); font-size: clamp(1.2rem, 3vw, 1.5rem); margin-bottom: 0.5rem; }
+        .tl-title { font-weight: 900; font-size: clamp(1.1rem, 2.5vw, 1.3rem); margin-bottom: 0.5rem; text-transform: uppercase;}
+        .tl-content p { font-weight: 600; font-size: 0.95rem; line-height: 1.5; }
+        
+        @media (max-width: 768px) {
+            .timeline::before { left: 20px; } 
+            .tl-dot { left: 20px; } 
+            .tl-item { justify-content: flex-end !important; }
+            .tl-content { width: calc(100% - 60px); padding: 1.5rem;}
+            .tl-content::before { left: -16px !important; right: auto !important; border-width: 15px 15px 15px 0 !important; border-color: transparent var(--c-dark) transparent transparent !important; }
+        }
+
+        .passport-teaser { background: var(--c-white); border: 5px solid var(--c-dark); border-radius: 20px; padding: 2.5rem; box-shadow: var(--shadow-solid); max-width: 600px; width: 100%; color: var(--c-dark); position: relative; overflow: hidden; z-index: 10; margin: 0 auto;}
+        .passport-teaser-header { display: flex; align-items: center; gap: 15px; margin-bottom: 1.5rem; border-bottom: 3px solid var(--c-dark); padding-bottom: 1rem;}
+        .passport-teaser-avatar { width: 60px; height: 60px; background: var(--c-cyan); border-radius: 50%; border: 3px solid var(--c-dark); display: flex; justify-content: center; align-items: center; font-size: 1.5rem;}
+        
+        .form-box { background: var(--c-cyan); padding: 3rem; border-radius: 20px; box-shadow: var(--shadow-solid); border: 5px solid var(--c-dark); width: 100%; max-width: 700px; z-index: 10; position: relative; margin: 0 auto;}
+        .custom-input { width: 100%; padding: 1.2rem; margin-bottom: 1.5rem; border-radius: 10px; border: 3px solid var(--c-dark); font-family: var(--font-body); font-weight: 700; font-size: 1.1rem; box-shadow: inset 2px 2px 0px rgba(0,0,0,0.1); outline: none; transition: 0.3s; background: var(--c-white);}
+        .custom-input:focus { border-color: var(--c-magenta); background: #FFF5F8;}
+        .custom-file-upload { border: 3px dashed var(--c-dark); padding: 1.5rem; text-align: center; border-radius: 10px; cursor: pointer; transition: 0.3s; background: rgba(255,255,255,0.7); margin-bottom: 1.5rem; position: relative;}
+        .custom-file-upload:hover { background: var(--c-white); }
+        .photo-preview { width: 100px; height: 100px; border-radius: 50%; border: 4px solid var(--c-dark); object-fit: cover; display: none; margin: 0 auto 10px auto; box-shadow: 4px 4px 0px rgba(0,0,0,0.3);}
+
+        footer { background: var(--c-dark); padding: 3rem 5%; text-align: center; border-top: 5px solid var(--c-magenta); }
+        .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-bottom: 2rem;}
+        .footer-links a { color: var(--c-white); font-weight: 900; text-transform: uppercase; text-decoration: none;}
+        .footer-links a:hover { color: var(--c-yellow); }
+
+        /* UX Toolbar & Modais */
+        .ux-toolbar { position: fixed; bottom: 30px; right: 30px; display: flex; flex-direction: column; gap: 15px; z-index: 9998; }
+        .ux-btn { width: clamp(50px, 12vw, 60px); height: clamp(50px, 12vw, 60px); border-radius: 50%; background: var(--c-yellow); color: var(--c-dark); display: flex; justify-content: center; align-items: center; font-size: clamp(1.2rem, 3vw, 1.5rem); box-shadow: 4px 4px 0px rgba(0,0,0,1); border: 3px solid var(--c-dark); cursor: pointer; transition: 0.2s; position: relative; }
+        .ux-btn:hover { background: var(--c-magenta); color: white; transform: translateY(-3px); }
+        .ux-btn::before { content: attr(data-tip); position: absolute; right: 80px; background: var(--c-dark); color: white; padding: 8px 15px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; opacity: 0; pointer-events: none; transition: 0.3s; white-space: nowrap; border: 2px solid var(--c-yellow); }
+        .ux-btn:hover::before { opacity: 1; transform: translateX(-10px); }
+        @media (max-width: 768px) { .ux-btn::before { display: none; } }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(10, 5, 30, 0.95); z-index: 100000; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.4s; padding: 5%; overflow-y: auto;}
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal-box { background: var(--c-magenta); padding: clamp(1.5rem, 5vw, 3rem); border-radius: 20px; color: var(--c-white); border: 5px solid var(--c-dark); box-shadow: var(--shadow-solid); max-width: 500px; width: 100%; transform: translateY(50px) scale(0.9); transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; margin: auto;}
+        .modal-overlay.active .modal-box { transform: translateY(0) scale(1); }
+        .close-modal-btn { position: absolute; top: 15px; right: 15px; background: var(--c-dark); color: white; width: 40px; height: 40px; border-radius: 50%; border: 2px solid white; font-size: 1.2rem; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: 0.2s; box-shadow: 2px 2px 0px rgba(255,255,255,0.5);}
+        .close-modal-btn:hover { background: var(--c-yellow); color: var(--c-dark); transform: scale(1.1);}
+
+        /* ==========================================================================
+           6. ÁREA LOGADA (APP DASHBOARD)
+           ========================================================================== */
+        #logged-area { position: fixed; inset: 0; background: var(--c-dark); background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1.5px, transparent 1.5px); background-size: 25px 25px; z-index: 100000; display: none; flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+        
+        .dash-nav { background: var(--c-cyan); border-bottom: 5px solid var(--c-dark); padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 15px rgba(0,0,0,0.5);}
+        .dash-nav h2 { font-family: var(--font-display); color: var(--c-dark); font-size: clamp(1.2rem, 4vw, 1.5rem); text-shadow: 2px 2px 0px var(--c-white);}
+        
+        .dash-menu { display: flex; gap: 1rem; overflow-x: auto; padding: 1rem 5%; background: var(--c-blue); border-bottom: 3px solid var(--c-dark); }
+        .dash-menu::-webkit-scrollbar { height: 6px; }
+        .dash-tab { padding: 0.8rem 1.5rem; background: var(--c-dark); color: var(--c-white); border: 2px solid var(--c-dark); border-radius: 10px; font-weight: 900; font-family: var(--font-body); cursor: pointer; text-transform: uppercase; font-size: clamp(0.8rem, 2vw, 0.9rem); white-space: nowrap; transition: 0.3s; }
+        .dash-tab.active { background: var(--c-yellow); color: var(--c-dark); box-shadow: 4px 4px 0px rgba(0,0,0,0.8); transform: translateY(-2px);}
+
+        .dash-content { padding: 3rem 5%; flex: 1; position: relative; }
+        .dash-section { display: none; animation: fadeIn 0.5s ease forwards; }
+        .dash-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* PASSAPORTE DIGITAL */
+        .passport-booklet { display: flex; flex-wrap: wrap; background: #FFF9F2; border-radius: 15px; border: 6px solid var(--c-dark); box-shadow: inset 0 0 50px rgba(0,0,0,0.05), var(--shadow-solid); overflow: hidden; max-width: 1100px; margin: 0 auto; }
+        
+        .passport-page-left { flex: 1; min-width: 300px; padding: clamp(1.5rem, 4vw, 2.5rem); border-right: 3px dashed rgba(0,0,0,0.2); background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0, 229, 255, 0.05) 10px, rgba(0, 229, 255, 0.05) 20px); position: relative; }
+        .passport-header-id { text-align: center; border-bottom: 3px solid var(--c-dark); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+        .passport-header-id h3 { font-family: var(--font-display); color: var(--c-blue); font-size: clamp(1.1rem, 3vw, 1.4rem); margin-bottom: 5px;}
+        .passport-photo-area { display: flex; gap: 1.5rem; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; justify-content: center;}
+        .passport-photo { width: 130px; height: 150px; background: var(--c-cyan); border: 5px solid var(--c-dark); border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 4rem; color: var(--c-dark); overflow: hidden; box-shadow: 4px 4px 0px rgba(0,0,0,0.2);}
+        .passport-photo img { width: 100%; height: 100%; object-fit: cover; }
+        .passport-details { text-align: left; }
+        .passport-details p { font-family: 'Courier New', Courier, monospace; font-size: 1.3rem; font-weight: 900; color: #111; margin-bottom: 1rem; text-transform: uppercase; word-break: break-word;}
+        .passport-details span { display: block; color: var(--c-magenta); font-family: var(--font-body); font-size: 0.85rem; font-weight: 900;}
+        .passport-barcode { width: 100%; height: 50px; background: repeating-linear-gradient(90deg, #000, #000 3px, transparent 3px, transparent 6px, #000 6px, #000 12px, transparent 12px, transparent 15px); margin-top: 2rem; opacity: 0.8; }
+
+        .passport-page-right { flex: 2; min-width: 300px; padding: clamp(1.5rem, 4vw, 2.5rem); background-image: repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(245, 0, 87, 0.05) 10px, rgba(245, 0, 87, 0.05) 20px); max-height: 700px; overflow-y: auto; }
+        .passport-page-right::-webkit-scrollbar { width: 8px; }
+        .passport-page-right::-webkit-scrollbar-track { background: transparent; }
+        .passport-page-right::-webkit-scrollbar-thumb { background: var(--c-magenta); border-radius: 4px; }
+
+        .stamp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1.5rem;}
+        .stamp-zone { border: 3px dashed rgba(0,0,0,0.15); border-radius: 10px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; height: 160px; background: rgba(255,255,255,0.6); }
+        .stamp-zone-title { position: absolute; top: 10px; font-size: 0.75rem; font-weight: 900; color: rgba(0,0,0,0.4); text-align: center; width: 100%; padding: 0 5px; text-transform: uppercase;}
+        
+        .real-stamp { width: 110px; height: 110px; border: 5px double var(--c-magenta); border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--c-magenta); font-family: 'Courier New', Courier, monospace; font-weight: 900; text-transform: uppercase; text-align: center; opacity: 0; transform: scale(3); position: absolute; pointer-events: none; mix-blend-mode: multiply; }
+        .real-stamp.cyan-ink { border-color: var(--c-blue); color: var(--c-blue); }
+        .real-stamp.green-ink { border-color: #008B8B; color: #008B8B; }
+        .real-stamp.purple-ink { border-color: var(--c-purple); color: var(--c-purple); }
+        .real-stamp i { font-size: 2.2rem; margin-bottom: 3px; }
+        .real-stamp span { font-size: 0.65rem; border-top: 2px solid currentColor; padding-top: 3px; margin-top: 3px;}
+
+        .reward-box { display: none; background: var(--c-yellow); padding: 1.5rem; border-radius: 15px; border: 4px dashed var(--c-dark); text-align: center; font-family: var(--font-body); font-weight: 900; font-size: 1.2rem; margin-top: 2rem; color: var(--c-dark); animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; box-shadow: var(--shadow-solid);}
+
+        @media (max-width: 768px) {
+            .passport-booklet { flex-direction: column; }
+            .passport-page-left { border-right: none; border-bottom: 4px dashed rgba(0,0,0,0.2); }
+            .passport-photo-area { flex-direction: column; text-align: center; }
+            .passport-details { text-align: center; }
+        }
+
+        /* ==========================================================================
+           7. QR CODE SCANNER REAL (Html5-Qrcode)
+           ========================================================================== */
+        .scanner-container { width: 100%; max-width: 600px; margin: 0 auto; background: #000; border: 6px solid var(--c-dark); border-radius: 20px; overflow: hidden; position: relative; box-shadow: var(--shadow-solid); min-height: 400px; }
+        
+        #reader { width: 100%; height: 100%; }
+        #reader__dashboard_section_csr button { background: var(--c-yellow); border: 3px solid var(--c-dark); font-family: var(--font-body); font-weight: 900; padding: 10px 20px; border-radius: 50px; cursor: pointer; margin-bottom: 10px; color: var(--c-dark); text-transform: uppercase; box-shadow: 3px 3px 0px rgba(0,0,0,1);}
+        #reader__dashboard_section_swaplink { color: var(--c-cyan); text-decoration: underline; margin-top: 10px; display: block; font-weight: bold;}
+        
+        #scanner-fallback { display: none; background: var(--c-dark); color: white; padding: 2rem; text-align: center; height: 100%; flex-direction: column; justify-content: center; }
+
+        .scan-success-modal { display: none; position: absolute; inset: 0; background: rgba(10, 5, 30, 0.95); z-index: 20; flex-direction: column; justify-content: center; align-items: center; padding: 2rem; text-align: center; animation: popIn 0.3s forwards; }
+
+    </style>
+</head>
+<body>
+
+    <!-- NAVEGAÇÃO / HEADER -->
+    <nav id="navbar">
+        <a href="#" class="logo">MONTE<span>VIVO</span></a>
+        <div class="menu-toggle" id="mobile-menu-btn"><span></span><span></span><span></span></div>
+        <div class="nav-links" id="nav-links">
+            <a href="#projeto" class="nav-link-hover" onclick="closeMobileMenu()">O Projeto</a>
+            <a href="#programacao" class="nav-link-hover" onclick="closeMobileMenu()">Programação</a>
+            <a href="#passaporte-teaser" class="nav-link-hover" onclick="closeMobileMenu()">Passaporte</a>
+            <a href="#participar" class="btn btn-magenta" onclick="closeMobileMenu()">PARTICIPAR</a>
+            <button class="btn btn-yellow" onclick="openModal('loginModal'); closeMobileMenu()">LOGIN <i class="fa-solid fa-right-to-bracket"></i></button>
+        </div>
+    </nav>
+
+    <!-- UX TOOLBAR FLUTUANTE -->
+    <div class="ux-toolbar" id="main-ux-toolbar">
+        <div class="ux-btn" data-tip="Buscar" onclick="openModal('searchModal')"><i class="fa-solid fa-magnifying-glass"></i></div>
+        <div class="ux-btn" data-tip="Enquete" onclick="openModal('pollModal')"><i class="fa-solid fa-square-poll-vertical"></i></div>
+        <div class="ux-btn" data-tip="Acessibilidade" onclick="openModal('supportModal')"><i class="fa-solid fa-universal-access"></i></div>
+    </div>
+
+    <!-- LANDING PAGE -->
+    <div id="landing-page">
+        
+        <!-- 1. HERO SECTION -->
+        <section class="split-cyan-magenta" style="padding-top: 12rem;">
+            <div class="shape triangle-solid parallax" data-speed="2" style="top: 20%; right: 40%;"></div>
+            <div class="shape striped-circle parallax" data-speed="-1" style="bottom: -10%; left: -5%; opacity: 0.3;"></div>
+            
+            <div style="width: 55%; z-index: 10;" class="gsap-hero">
+                <div class="section-tag">O Hub Cultural de Jaboatão</div>
+                <h1 class="title-3d">Cultura<br>Criativa</h1>
+                
+                <div class="pop-card dark">
+                    <p>Todo último domingo do mês, o Monte dos Guararapes se transforma no maior epicentro de turismo criativo, ecologia e economia local de Pernambuco.</p>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <a href="#programacao" class="btn btn-blue"><i class="fa-solid fa-calendar-days"></i> Ver Calendário</a>
+                    <button onclick="openModal('loginModal')" class="btn btn-yellow"><i class="fa-solid fa-id-card"></i> Acessar Passaporte</button>
+                </div>
+            </div>
+
+            <div class="img-container gsap-hero-img">
+                <div class="img-box" style="background-image: url('IMG/IMG1.jpg');"></div>
+            </div>
+        </section>
+
+        <!-- 2. O PROJETO -->
+        <section id="projeto" class="split-blue-purple">
+            <div class="shape triangle-outline parallax" data-speed="1.5" style="left: 10%; top: 10%; transform: rotate(15deg);"></div>
+
+            <div class="img-container gsap-fade-right" style="left: 5%; right: auto; top: 15%;">
+                <div class="img-box" style="background-image: url('IMG/IMG2.jpg'); border-color: var(--c-yellow); box-shadow: -15px 15px 0px var(--c-cyan);"></div>
+            </div>
+
+            <div style="width: 50%; margin-left: auto; z-index: 10;" class="gsap-fade-left">
+                <div class="section-tag" style="transform: rotate(2deg); background: var(--c-cyan);">Muito Além da Pitomba</div>
+                <h2 class="title-3d white">O Resgate<br>Histórico</h2>
+                
+                <div class="pop-card">
+                    <p>A missão do projeto <strong>Monte Vivo</strong> é criar pertencimento. Os moradores do entorno não são apenas espectadores, são os guias, os artesãos e os contadores da história viva das Batalhas dos Guararapes.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. CALENDÁRIO ATIVO -->
+        <section id="programacao" class="solid-dark" style="flex-direction: column; padding-top: 6rem;">
+            <div class="shape triangle-solid triangle-magenta parallax" data-speed="2" style="top: 5%; right: 10%; transform: rotate(180deg) scale(1.5);"></div>
+
+            <div style="text-align: center; margin-bottom: 4rem; z-index: 10;" class="gsap-fade-up">
+                <div class="section-tag">Programação Oficial</div>
+                <h2 class="title-3d" style="color: var(--c-cyan);">Último Domingo</h2>
+            </div>
+
+            <div class="timeline">
+                <div class="tl-item gsap-timeline-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-time">08:00 - 10:00</div><h3 class="tl-title">Trilhas & ODS</h3><p>Caminhada inclusiva pelas áreas de preservação ambiental com guias locais focado no ODS 15.</p></div></div>
+                <div class="tl-item gsap-timeline-item"><div class="tl-dot" style="background: var(--c-cyan);"></div><div class="tl-content"><div class="tl-time">10:00 - 12:00</div><h3 class="tl-title">Oficinas de Saberes</h3><p>Mão na massa! Oficinas de argila, pintura e contação de histórias mediadas por moradores.</p></div></div>
+                <div class="tl-item gsap-timeline-item"><div class="tl-dot" style="background: var(--c-yellow);"></div><div class="tl-content"><div class="tl-time">12:00 - 16:00</div><h3 class="tl-title">Gastronomia & Feira</h3><p>Abertura da Feira de Economia Criativa. Mais de 50 barracas com artesanato exclusivo e comidas típicas.</p></div></div>
+                <div class="tl-item gsap-timeline-item"><div class="tl-dot" style="background: var(--c-blue);"></div><div class="tl-content"><div class="tl-time">17:00 - 19:00</div><h3 class="tl-title">Palco Vivo</h3><p>Encerramento com o pôr do sol. Apresentações autênticas de Maracatu, Frevo e Coco.</p></div></div>
+            </div>
+        </section>
+
+        <!-- 4. PASSAPORTE DIGITAL (TEASER) -->
+        <section id="passaporte-teaser" class="split-cyan-magenta" style="flex-direction: column;">
+            <div style="text-align: center; margin-bottom: 2rem; z-index: 10;" class="gsap-fade-up">
+                <div class="section-tag" style="background: var(--c-dark); color: white;">Gamificação Inteligente</div>
+                <h2 class="title-3d white">Conexão Digital</h2>
+            </div>
+
+            <div class="passport-teaser gsap-fade-up">
+                <div class="passport-teaser-header">
+                    <div class="passport-teaser-avatar"><i class="fa-solid fa-user-lock"></i></div>
+                    <div>
+                        <h3 style="font-family: var(--font-display); font-size: clamp(1rem, 3vw, 1.2rem);">Passaporte de 10 Selos</h3>
+                        <p style="font-weight: 900; font-size: 0.8rem; color: var(--c-magenta);">ACESSO RESTRITO</p>
+                    </div>
+                </div>
+                <p style="font-size: clamp(0.95rem, 2vw, 1.05rem); font-weight: 700; margin-bottom: 1.5rem; color: var(--c-dark); line-height: 1.5;">Faça login, faça upload da sua foto e habilite o scanner de QR Code! São 10 atrações espalhadas pelo Monte para você visitar, escanear e ganhar benefícios na economia local.</p>
+                <button class="btn btn-dark" style="background: var(--c-dark); color: white; width: 100%; justify-content: center;" onclick="openModal('loginModal')">Criar Passaporte <i class="fa-solid fa-right-to-bracket"></i></button>
+            </div>
+        </section>
+
+        <!-- 5. ODS E FORMULÁRIO -->
+        <section id="ods" class="split-dark-yellow" style="min-height: 60vh;">
+            <div class="shape striped-circle parallax" data-speed="1.5" style="left: -100px; border: 5px solid var(--c-magenta);"></div>
+            <div style="width: 100%; max-width: 800px; margin: 0 auto; text-align: center; z-index: 10;" class="gsap-fade-up">
+                <h2 class="title-3d" style="color: var(--c-cyan);">Força ODS</h2>
+                
+                <div class="pop-card dark" style="margin: 0 auto 2rem auto;">
+                    <p>Projeto alinhado à ONU. Fomentamos o Trabalho Decente (ODS 8), Cidades Sustentáveis (ODS 11) e Consumo Responsável (ODS 12).</p>
+                </div>
+                
+                <div class="section-tag" style="background: var(--c-magenta); color: white;">Acessibilidade 100% (Braille e LIBRAS)</div>
+            </div>
+        </section>
+
+        <section id="participar" class="split-blue-purple" style="flex-direction: column; align-items: center; text-align: center;">
+            <h2 class="title-3d" style="font-size: clamp(2rem, 6vw, 4.5rem);">Abrace a Causa</h2>
+            <div class="pop-card" style="margin-bottom: 3rem;">
+                <p>Faça seu cadastro institucional e venha transformar a história do Monte conosco.</p>
+            </div>
+
+            <form class="form-box gsap-fade-up" onsubmit="event.preventDefault(); openModal('loginModal');">
+                <input type="text" class="custom-input" placeholder="Qual o seu Nome Completo?" required>
+                <input type="email" class="custom-input" placeholder="Seu melhor E-mail" required>
+                <input type="text" class="custom-input" placeholder="WhatsApp / Telefone" required>
+                <button type="submit" class="btn btn-magenta" style="width: 100%; justify-content: center; font-size: 1.2rem;">Registrar-se <i class="fa-solid fa-user-plus"></i></button>
+            </form>
+        </section>
+
+        <footer>
+            <div class="footer-links">
+                <a href="#">TCC IPFE</a>
+                <a href="#">Prefeitura de Jaboatão</a>
+                <a href="#">Privacidade</a>
+            </div>
+            <p style="font-weight: 700; color: #aaa; font-size: 0.9rem;">&copy; 2026 Monte Vivo. Baseado no TCC de Allan Leonardo e Haysha Micaely.</p>
+        </footer>
+    </div> <!-- /landing-page -->
+
+
+    <!-- ==========================================================================
+         MODAL DE LOGIN (COMPLETO COM FOTO E NOME)
+         ========================================================================== -->
+    <div class="modal-overlay" id="loginModal" onclick="closeModals()">
+        <div class="modal-box" style="background: var(--c-cyan); color: var(--c-dark);" onclick="event.stopPropagation()">
+            <button class="close-modal-btn" onclick="closeModals()"><i class="fa-solid fa-xmark"></i></button>
+            <h2 style="font-family: var(--font-display); margin-bottom: 1rem; font-size: clamp(1.5rem, 4vw, 2rem);">Emissão</h2>
+            <p style="font-weight: 700; margin-bottom: 2rem;">Insira seus dados para gerar seu livreto digital interativo.</p>
+            
+            <form onsubmit="event.preventDefault(); doLogin();">
+                <!-- Foto Upload -->
+                <div class="custom-file-upload">
+                    <img id="photo-preview-img" class="photo-preview" src="" alt="Preview">
+                    <label for="login-photo" style="cursor: pointer; font-weight: 900; display: block;"><i class="fa-solid fa-camera"></i> Subir Foto de Perfil</label>
+                    <input type="file" id="login-photo" accept="image/*" style="display:none;" onchange="previewPhoto(event)">
+                </div>
+
+                <input type="text" id="login-name" class="custom-input" placeholder="Como quer ser chamado?" required>
+                
+                <button type="submit" class="btn btn-blue" style="width: 100%; justify-content: center; font-size: 1.2rem;">Emitir Passaporte <i class="fa-solid fa-plane"></i></button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ==========================================================================
+         APP DASHBOARD (ÁREA LOGADA)
+         ========================================================================== -->
+    <div id="logged-area">
+        
+        <div class="dash-nav">
+            <h2 style="margin: 0;">MONTE<span style="color: var(--c-magenta);">VIVO</span> <i class="fa-solid fa-mobile-screen"></i></h2>
+            <button class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.8rem;" onclick="logout()">Sair <i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+
+        <div class="dash-menu">
+            <button class="dash-tab active" onclick="switchTab('passaporte', this)"><i class="fa-solid fa-id-card"></i> Meu Passaporte</button>
+            <button class="dash-tab" onclick="switchTab('scanner', this)"><i class="fa-solid fa-qrcode"></i> Escanear QR Code</button>
+        </div>
+
+        <div class="dash-content">
+            
+            <!-- TAB 1: PASSAPORTE DIGITAL (10 SELOS) -->
+            <div id="tab-passaporte" class="dash-section active">
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <h2 class="title-3d" style="font-size: clamp(2rem, 5vw, 3.5rem);">Passaporte Oficial</h2>
+                    <div class="pop-card dark" style="margin: 0 auto; padding: 1rem;">
+                        <p style="color: var(--c-yellow);">Abra o Scanner QR na próxima aba e aponte para os códigos nas atrações!</p>
+                    </div>
+                </div>
+
+                <div class="passport-booklet">
+                    
+                    <!-- Página Identidade -->
+                    <div class="passport-page-left">
+                        <div class="passport-header-id">
+                            <h3>REPÚBLICA DO MONTE VIVO</h3>
+                            <span style="font-weight: bold; color: var(--c-dark); font-size: 0.8rem;">Jaboatão dos Guararapes - PE</span>
+                        </div>
+                        
+                        <div class="passport-photo-area">
+                            <div class="passport-photo" id="app-user-photo"><i class="fa-solid fa-user"></i></div>
+                            <div style="flex:1" class="passport-details">
+                                <span>Nome do Titular</span>
+                                <p id="app-user-name">Turista</p>
+                                
+                                <span>Nacionalidade</span>
+                                <p>Brasileira</p>
+                                
+                                <span>Validade</span>
+                                <p>Até o Pôr do Sol</p>
+                            </div>
+                        </div>
+
+                        <div class="passport-details" style="text-align: center; margin-top: 1rem; background: rgba(0,0,0,0.05); padding: 10px; border-radius: 10px; border: 2px dashed var(--c-dark);">
+                            <span>Status (Vistos Aprovados)</span>
+                            <p id="nivel-status-app" style="color: var(--c-purple); font-size: 2rem; margin-top: 5px;">0 / 10</p>
+                        </div>
+                        
+                        <div class="passport-barcode"></div>
+                    </div>
+
+                    <!-- Página de Vistos/Selos (10 Atrações) -->
+                    <div class="passport-page-right">
+                        <div class="stamp-grid">
+                            <div class="stamp-zone"><span class="stamp-zone-title">01. Trilha Ambiental</span><div class="real-stamp cyan-ink" id="stamp-1"><i class="fa-solid fa-leaf"></i>Visitado<span>ODS 15</span></div></div>
+                            <div class="stamp-zone"><span class="stamp-zone-title">02. Oficina Argila</span><div class="real-stamp" id="stamp-2" style="transform: rotate(-10deg) scale(3);"><i class="fa-solid fa-hands"></i>Arte<span>Criativa</span></div></div>
+                            <div class="stamp-zone"><span class="stamp-zone-title">03. Feira Artesanato</span><div class="real-stamp purple-ink" id="stamp-3" style="transform: rotate(5deg) scale(3);"><i class="fa-solid fa-store"></i>Economia<span>ODS 8</span></div></div>
+                            <div class="stamp-zone"><span class="stamp-zone-title">04. Palco Vivo</span><div class="real-stamp cyan-ink" id="stamp-4" style="transform: rotate(15deg) scale(3);"><i class="fa-solid fa-music"></i>Frevo<span>Pernambuco</span></div></div>
+                            <div class="stamp-zone"><span class="stamp-zone-title">05. Mirante</span><div class="real-stamp green-ink" id="stamp-5" style="transform: rotate(-5deg) scale(3);"><i class="fa-solid fa-camera"></i>História<span>Guararapes</span></div></div>
+                            <div class="stamp-zone"><span class="stamp-zone-title">06. Igreja N. Sra.</span><div class="real-stamp purple-ink" id="stamp-6" style="transform: rotate(-20deg) scale(3);"><i class="fa-solid fa-church"></i>Patrimônio<span>Cultural</span></div></div>
+                            <div class="stamp-zone"><span class="stamp-zone-title">07. Tenda ODS 8</span><div class="real-stamp cyan-ink" id="stamp-7" style="transform: rotate(12deg) scale(3);"><i class="fa-solid fa-handshake"></i>Emprego<span>Local</span></div></div>
+                            <div class="stamp-zone"><span class="stamp-zone-title">08. Sustentabilidade</span><div class="real-stamp green-ink" id="stamp-8" style="transform: rotate(2deg) scale(3);"><i class="fa-solid fa-recycle"></i>Reciclado<span>ODS 12</span></div></div>
+                            <div class="stamp-zone"><span class="stamp-zone-title">09. Gastronomia</span><div class="real-stamp" id="stamp-9" style="transform: rotate(-15deg) scale(3);"><i class="fa-solid fa-utensils"></i>Sabor<span>Nordestino</span></div></div>
+                            <div class="stamp-zone"><span class="stamp-zone-title">10. Guardião</span><div class="real-stamp cyan-ink" id="stamp-10" style="transform: rotate(8deg) scale(3);"><i class="fa-solid fa-medal"></i>Máximo<span>Respeito</span></div></div>
+                        </div>
+                    </div>
+                </div> <!-- /passport-booklet -->
+
+                <div class="reward-box" id="app-reward-box">
+                    <i class="fa-solid fa-gift" style="font-size: 2.5rem; color: var(--c-magenta); margin-bottom: 10px; display: block;"></i>
+                    <strong>VOCÊ É UM GUARDIÃO DO MONTE!</strong><br>Apresente esta tela na tenda de Coordenação para retirar seu Kit Especial de Artesanato e descontos em toda a feira!
+                </div>
+            </div>
+
+            <!-- TAB 2: QR SCANNER REAL -->
+            <div id="tab-scanner" class="dash-section">
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <h2 class="title-3d" style="font-size: clamp(2rem, 5vw, 3rem); color: var(--c-cyan);">Leitor de Vistos</h2>
+                    <div class="pop-card" style="margin: 0 auto; padding: 1rem;">
+                        <p>Conceda permissão à câmera e aponte para os QR Codes espalhados nas atrações.</p>
+                    </div>
+                </div>
+
+                <div class="scanner-container">
+                    <div id="reader"></div>
+                    
+                    <!-- Fallback de simulação (Caso iframe/HTTPS bloqueie a câmera) -->
+                    <div id="scanner-fallback">
+                        <i class="fa-solid fa-camera-rotate" style="font-size: 3rem; color: var(--c-yellow); margin-bottom: 1rem;"></i>
+                        <h3 style="font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 1rem;">Câmera Bloqueada</h3>
+                        <p style="font-weight: 700; margin-bottom: 2rem; font-size: 0.9rem;">Parece que o navegador ou o sistema bloqueou a câmera (falta de HTTPS ou iFrame). Use os botões abaixo para simular a leitura dos QR Codes para teste:</p>
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;" id="mock-buttons">
+                            <!-- Injetado via JS -->
+                        </div>
+                    </div>
+
+                    <div class="scan-success-modal" id="scan-success">
+                        <i class="fa-solid fa-stamp" style="font-size: 5rem; color: var(--c-magenta); margin-bottom: 1rem;"></i>
+                        <h3 style="font-family: var(--font-display); font-size: 1.8rem; color: var(--c-white); margin-bottom: 1rem;">VISTO AUTENTICADO!</h3>
+                        <p style="font-weight: 900; margin-bottom: 2rem; font-size: 1.2rem; color: var(--c-yellow);" id="scan-success-msg">Local visitado com sucesso.</p>
+                        <button class="btn btn-cyan" onclick="closeScanSuccess()">Continuar Explorando</button>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 2rem;">
+                    <p style="font-size: 0.85rem; color: rgba(255,255,255,0.7); font-weight: 600;"><strong>DICA P/ AVALIAÇÃO:</strong> Se a câmera funcionar, gere QR Codes na internet com os textos <code style="color: var(--c-yellow);">monte_vivo_1</code> a <code style="color: var(--c-yellow);">monte_vivo_10</code> e aponte a lente para eles.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAIS GENÉRICOS -->
+    <div class="modal-overlay" id="searchModal" onclick="closeModals()"><div class="modal-box" onclick="event.stopPropagation()"><button class="close-modal-btn" onclick="closeModals()"><i class="fa-solid fa-xmark"></i></button><h2 style="font-family: var(--font-display); margin-bottom: 1rem; font-size: clamp(1.2rem, 4vw, 1.8rem);">Buscar</h2><input type="text" class="custom-input" placeholder="Digite..." style="border-color: var(--c-yellow);"><button class="btn btn-yellow" style="width: 100%; justify-content: center;" onclick="alert('Ativado!'); closeModals()">Pesquisar</button></div></div>
+    <div class="modal-overlay" id="pollModal" onclick="closeModals()"><div class="modal-box" style="background: var(--c-cyan);" onclick="event.stopPropagation()"><button class="close-modal-btn" onclick="closeModals()"><i class="fa-solid fa-xmark"></i></button><h2 style="font-family: var(--font-display); margin-bottom: 1rem; color: var(--c-dark); font-size: clamp(1.2rem, 4vw, 1.8rem);">Votação Aberta</h2><p style="font-weight: 700; color: var(--c-dark); margin-bottom: 1.5rem;">Qual atração devemos convidar para o mês que vem?</p><div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem;"><button class="btn btn-dark" style="background: var(--c-dark); color: white;" onclick="alert('Voto registrado!'); closeModals()">Maracatu Porto Rico</button><button class="btn btn-dark" style="background: var(--c-dark); color: white;" onclick="alert('Voto registrado!'); closeModals()">Orquestra de Frevo Jaboatão</button></div></div></div>
+    <div class="modal-overlay" id="supportModal" onclick="closeModals()"><div class="modal-box" style="background: var(--c-dark); color: white;" onclick="event.stopPropagation()"><button class="close-modal-btn" onclick="closeModals()"><i class="fa-solid fa-xmark"></i></button><h2 style="font-family: var(--font-display); margin-bottom: 1rem; color: var(--c-yellow); font-size: clamp(1.2rem, 4vw, 1.8rem);">Apoio Universal</h2><ul style="font-weight: 700; list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 2rem; font-size: 1.1rem;"><li><i class="fa-solid fa-check" style="color: var(--c-magenta);"></i> Sinalização Tátil nas Trilhas</li><li><i class="fa-solid fa-check" style="color: var(--c-magenta);"></i> Intérpretes de LIBRAS no Palco</li></ul><button class="btn btn-cyan" style="width: 100%; justify-content: center;" onclick="closeModals()">Entendi</button></div></div>
+
+    <!-- SCRIPTS CORE -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        /* ==========================================================================
+           1. MENU, MODAIS & LANDING PAGE GSAP
+           ========================================================================== */
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const navLinks = document.getElementById('nav-links');
+        menuBtn.addEventListener('click', () => { menuBtn.classList.toggle('active'); navLinks.classList.toggle('active'); });
+        function closeMobileMenu() { if (window.innerWidth <= 992) { menuBtn.classList.remove('active'); navLinks.classList.remove('active'); } }
+        window.addEventListener('scroll', () => { const nav = document.getElementById('navbar'); if (window.scrollY > 50) nav.classList.add('scrolled'); else nav.classList.remove('scrolled'); });
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModals() { document.querySelectorAll('.modal-overlay').forEach(modal => modal.classList.remove('active')); }
+
+        gsap.from(".gsap-hero h1", { y: 100, opacity: 0, duration: 1, ease: "back.out(1.5)", delay: 0.2 });
+        gsap.from(".gsap-hero .section-tag", { scale: 0, opacity: 0, duration: 0.5, ease: "back.out(1.5)" });
+        gsap.from(".gsap-hero p, .gsap-hero a, .gsap-hero button, .pop-card", { y: 30, opacity: 0, duration: 0.8, stagger: 0.2 });
+        gsap.from(".gsap-hero-img", { x: 100, opacity: 0, rotation: 10, duration: 1.2, ease: "power3.out" });
+        gsap.utils.toArray(".gsap-fade-right").forEach(elem => { gsap.from(elem, { scrollTrigger: { trigger: elem, start: "top 80%" }, x: -100, opacity: 0, duration: 1, ease: "power3.out" }); });
+        gsap.utils.toArray(".gsap-fade-left").forEach(elem => { gsap.from(elem, { scrollTrigger: { trigger: elem, start: "top 80%" }, x: 100, opacity: 0, duration: 1, ease: "power3.out" }); });
+        gsap.utils.toArray(".gsap-fade-up").forEach(elem => { gsap.from(elem, { scrollTrigger: { trigger: elem, start: "top 85%" }, y: 100, opacity: 0, duration: 1, ease: "power3.out" }); });
+        gsap.from(".gsap-timeline-item", { scrollTrigger: { trigger: ".timeline", start: "top 75%" }, x: (index) => index % 2 === 0 ? -50 : 50, opacity: 0, duration: 0.8, stagger: 0.3, ease: "back.out(1.2)" });
+        gsap.utils.toArray(".parallax").forEach(shape => { const speed = shape.getAttribute('data-speed'); gsap.to(shape, { y: () => -(window.innerHeight * speed * 0.1), ease: "none", scrollTrigger: { trigger: shape.parentElement, start: "top bottom", end: "bottom top", scrub: true } }); });
+
+        /* ==========================================================================
+           2. LÓGICA DE LOGIN COM UPLOAD DE IMAGEM & LOCALSTORAGE
+           ========================================================================== */
+        let sessionPhotoBase64 = null;
+        
+        function previewPhoto(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    sessionPhotoBase64 = e.target.result;
+                    const previewImg = document.getElementById('photo-preview-img');
+                    previewImg.src = sessionPhotoBase64;
+                    previewImg.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        const landingPage = document.getElementById('landing-page');
+        const loggedArea = document.getElementById('logged-area');
+        const mainNav = document.getElementById('navbar');
+        const mainToolbar = document.getElementById('main-ux-toolbar');
+
+        function doLogin() {
+            const nameInput = document.getElementById('login-name').value;
+            
+            // Salvar no LocalStorage
+            localStorage.setItem('mv_username', nameInput);
+            if(sessionPhotoBase64) {
+                try {
+                    localStorage.setItem('mv_userphoto', sessionPhotoBase64);
+                } catch (e) { console.warn("Quota excedida no LocalStorage, mantida em sessão."); }
+            }
+
+            // Atualizar UI do Passaporte
+            document.getElementById('app-user-name').innerText = nameInput;
+            const appPhotoDiv = document.getElementById('app-user-photo');
+            const savedPhoto = sessionPhotoBase64 || localStorage.getItem('mv_userphoto');
+            if(savedPhoto) {
+                appPhotoDiv.innerHTML = `<img src="${savedPhoto}">`;
+            }
+
+            closeModals();
+            landingPage.style.display = 'none';
+            mainNav.style.display = 'none';
+            mainToolbar.style.display = 'none';
+            document.body.style.overflow = 'hidden'; 
+            
+            loggedArea.style.display = 'flex';
+            gsap.from(loggedArea, { opacity: 0, y: 50, duration: 0.5, ease: "power2.out" });
+            
+            loadStampsFromStorage();
+        }
+
+        function logout() {
+            stopQRScanner();
+            loggedArea.style.display = 'none';
+            landingPage.style.display = 'block';
+            mainNav.style.display = 'flex';
+            mainToolbar.style.display = 'flex';
+            document.body.style.overflow = 'auto';
+            window.scrollTo(0,0);
+        }
+
+        /* ==========================================================================
+           3. TROCA DE ABAS E INTEGRAÇÃO DO QR CODE SCANNER (html5-qrcode)
+           ========================================================================== */
+        let html5QrcodeScanner = null;
+
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.dash-tab').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+            
+            document.querySelectorAll('.dash-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+
+            if (tabId === 'scanner') {
+                startQRScanner();
+            } else {
+                stopQRScanner();
+            }
+        }
+
+        function buildMockButtons() {
+            const container = document.getElementById('mock-buttons');
+            container.innerHTML = '';
+            for(let i=1; i<=10; i++) {
+                const btn = document.createElement('button');
+                btn.className = "btn btn-cyan";
+                btn.style.padding = "10px";
+                btn.innerText = `Simular Visto 0${i}`;
+                btn.onclick = () => onScanSuccess(`monte_vivo_${i}`);
+                container.appendChild(btn);
+            }
+        }
+
+        function startQRScanner() {
+            if (!html5QrcodeScanner) {
+                html5QrcodeScanner = new Html5Qrcode("reader");
+            }
+            
+            // Tenta iniciar a câmera. Se falhar (falta HTTPS ou bloqueio do iframe), ativa o fallback de simulação.
+            html5QrcodeScanner.start(
+                { facingMode: "environment" }, 
+                { fps: 10, qrbox: { width: 250, height: 250 } },
+                onScanSuccess,
+                onScanFailure
+            ).catch(err => {
+                console.warn("Câmera bloqueada/Indisponível. Ativando simulador de cliques.", err);
+                document.getElementById('reader').style.display = 'none';
+                document.getElementById('scanner-fallback').style.display = 'flex';
+                buildMockButtons();
+            });
+        }
+
+        function stopQRScanner() {
+            if (html5QrcodeScanner && html5QrcodeScanner.isScanning) {
+                html5QrcodeScanner.stop().catch(err => console.error(err));
+            }
+            document.getElementById('scanner-fallback').style.display = 'none';
+            document.getElementById('reader').style.display = 'block';
+        }
+
+        /* ==========================================================================
+           4. LÓGICA DO PASSAPORTE & CARIMBOS (10 SELOS)
+           ========================================================================== */
+        // Dicionário de QR Codes. Chave (texto do QR) : Valor (ID do Selo)
+        const VALID_QRS = {
+            'monte_vivo_1': 1, 'monte_vivo_2': 2, 'monte_vivo_3': 3, 'monte_vivo_4': 4, 'monte_vivo_5': 5,
+            'monte_vivo_6': 6, 'monte_vivo_7': 7, 'monte_vivo_8': 8, 'monte_vivo_9': 9, 'monte_vivo_10': 10
+        };
+        const TOTAL_STAMPS = 10;
+        let lastScannedText = "";
+
+        function onScanSuccess(decodedText, decodedResult) {
+            if(decodedText === lastScannedText) return; // Evita múltiplas leituras simultâneas do mesmo QR
+            lastScannedText = decodedText;
+            
+            if (VALID_QRS[decodedText]) {
+                const stampId = VALID_QRS[decodedText];
+                unlockStamp(stampId);
+            } else {
+                alert("QR Code não reconhecido pelo sistema Monte Vivo.");
+            }
+            
+            setTimeout(() => { lastScannedText = ""; }, 3000);
+        }
+
+        function onScanFailure(error) { /* Silencioso, ocorre a cada frame lido que não é QR */ }
+
+        function unlockStamp(id) {
+            let unlocked = JSON.parse(localStorage.getItem('mv_stamps')) || [];
+            if(!unlocked.includes(id)) {
+                unlocked.push(id);
+                localStorage.setItem('mv_stamps', JSON.stringify(unlocked));
+                
+                // Modal Sucesso
+                document.getElementById('scan-success-msg').innerText = `Você coletou o Visto Nº 0${id}!`;
+                document.getElementById('scan-success').style.display = 'flex';
+                
+                if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+                
+                loadStampsFromStorage(true, id);
+            } else {
+                alert("Você já possui este visto no seu Passaporte Digital!");
+            }
+        }
+
+        function closeScanSuccess() {
+            document.getElementById('scan-success').style.display = 'none';
+        }
+
+        function loadStampsFromStorage(animateSingle = false, singleId = null) {
+            let unlocked = JSON.parse(localStorage.getItem('mv_stamps')) || [];
+            
+            unlocked.forEach(id => {
+                const stampElement = document.getElementById(`stamp-${id}`);
+                if (stampElement) {
+                    if(animateSingle && id === singleId) {
+                        gsap.to(stampElement, { opacity: 0.9, scale: 1, rotation: gsap.utils.random(-20, 20), duration: 0.6, ease: "bounce.out" });
+                    } else {
+                        gsap.set(stampElement, { opacity: 0.9, scale: 1 });
+                    }
+                }
+            });
+
+            document.getElementById('nivel-status-app').innerText = `${unlocked.length} / ${TOTAL_STAMPS}`;
+
+            if (unlocked.length === TOTAL_STAMPS) {
+                document.getElementById('app-reward-box').style.display = 'block';
+                document.getElementById('nivel-status-app').style.color = 'var(--c-magenta)';
+            }
+        }
+
+        // Restaura sessão se houver dados no LocalStorage
+        window.onload = () => {
+            const savedName = localStorage.getItem('mv_username');
+            if(savedName) {
+                document.getElementById('login-name').value = savedName;
+                const savedPhoto = localStorage.getItem('mv_userphoto');
+                if(savedPhoto) {
+                    const previewImg = document.getElementById('photo-preview-img');
+                    previewImg.src = savedPhoto;
+                    previewImg.style.display = 'block';
+                    sessionPhotoBase64 = savedPhoto;
+                }
+            }
+        };
+
+    </script>
+</body>
+</html>
